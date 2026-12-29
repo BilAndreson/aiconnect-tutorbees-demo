@@ -1,17 +1,31 @@
-# TutorBees FAQ helper: an AI Connect demo
+# FAQ helper for a tutoring marketplace: an AI Connect demo
 
-A one-page demo of [AI Connect](https://github.com/tensorpass/aiconnect) (TensorPass, Apache 2.0) on an online-tutoring site.
-It adds an FAQ chat that runs on each visitor's own AI account, so the site pays nothing per answer and holds no provider key.
+A one-page demo of [AI Connect](https://github.com/tensorpass/aiconnect) (TensorPass, Apache 2.0).
+It adds an FAQ chat to a **static page, with no server and no MCP**. The chat answers from the FAQ on the page
+through a `search_faq` tool given to the element's `tools` property. It runs on each visitor's own AI account,
+so the site pays nothing per answer.
+
+Live demo: https://bilandreson.github.io/aiconnect-tutorbees-demo/
+
+The FAQ text is sample content, not official TutorBees policy.
 
 ## Why I built it
-I am a product owner for an online tutoring marketplace. A support FAQ chat is a common first AI feature for a small team,
-and the "no per-answer cost" model is what makes it realistic for a small business. This demo checks how fast a non-engineer can get it running.
+I am a product owner for an online tutoring marketplace. A support FAQ chat is a common first AI feature for a small team.
+AI Connect's README shows `tools` for a static site with a book catalog. This demo shows the same pattern for a support FAQ,
+which is the first thing most small teams ask for (see tensorpass/aiconnect#2140).
+
+## How it works
+1. The FAQ is a plain JavaScript list on the page.
+2. `listTools()` declares one tool, `search_faq`.
+3. `callTool()` returns the matching FAQ entries as a JSON string.
+4. The `system` prompt tells the model to search first and answer only from the result.
+
+Edit the `FAQ` list in `index.html` to change what the chat knows.
 
 ## Run it
 1. Create a site key: `npx @tensorpass/aiconnect site-key your-domain.example`
-2. Put the key in `index.html` as `data-site-key`.
+2. Put it in `index.html` as `data-site-key`.
 3. Serve the folder (`npx serve .`) and open the page.
-4. Install AI Wallet and connect an AI account, then ask a question in the chat.
+4. Install AI Wallet, connect an AI account and ask a question.
 
-## Product notes (first-run experience)
-See `NOTES.md`.
+See `NOTES.md` for first-run notes.

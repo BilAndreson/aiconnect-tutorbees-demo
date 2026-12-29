@@ -3,22 +3,67 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TutorBees FAQ helper · AI Connect demo</title>
+  <title>FAQ helper for a tutoring marketplace · AI Connect demo</title>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 640px; margin: 4rem auto; padding: 0 1rem; color: #222; line-height: 1.5; }
     h1 { font-size: 1.6rem; }
     .note { background: #fff8e1; border-left: 4px solid #f5a623; padding: .75rem 1rem; }
+    details { margin: .5rem 0; }
+    summary { cursor: pointer; font-weight: 600; }
   </style>
 </head>
 <body>
-  <h1>TutorBees FAQ helper</h1>
-  <p>A small demo of <a href="https://github.com/tensorpass/aiconnect">AI Connect</a> on an online-tutoring site.
-     Open the chat at the bottom right and ask how booking a class, choosing a tutor or joining as a tutor works.</p>
-  <p class="note">The chat runs on the visitor's own AI account through AI Wallet, so the site pays nothing per answer.</p>
+  <h1>FAQ helper for a tutoring marketplace</h1>
+  <p>A small demo of <a href="https://github.com/tensorpass/aiconnect">AI Connect</a>.
+     The chat at the bottom right answers from the FAQ below, using a <code>search_faq</code> tool on a static page: no server and no MCP.
+     Try: <em>"How do I book a class?"</em> or <em>"How do I become a tutor?"</em></p>
+  <p class="note">Sample content for demonstration. It is not official TutorBees policy.
+     The chat runs on the visitor's own AI account through AI Wallet, so the site pays nothing per answer.</p>
 
+  <h2>FAQ</h2>
+  <div id="faq"></div>
+
+  <aiconnect-chat variant="popup"
+    system="You are a friendly FAQ helper for an online tutoring marketplace. Always call search_faq before you answer, and answer only from what it returns. If it returns nothing relevant, say you do not know and suggest contacting support. Keep answers short."></aiconnect-chat>
+
+  <script>
+    // The FAQ lives on the page itself. Edit this list to change what the chat knows.
+    const FAQ = [
+      { q: 'How do I book a class?', a: 'Pick a subject, choose a tutor from the list, select a time from their available slots and confirm the booking.' },
+      { q: 'How do I choose a tutor?', a: 'Filter by subject and level, then read the tutor profile. Each profile shows subjects, experience and availability.' },
+      { q: 'How do I become a tutor?', a: 'Apply on the tutor sign-up page, complete the onboarding course and assessment, then give a short teaching demo that the team reviews.' },
+      { q: 'Can I cancel or reschedule a class?', a: 'Yes. Open your upcoming classes and choose cancel or reschedule. Changing a class earlier gives more tutor slots to choose from.' },
+      { q: 'What do I need for an online class?', a: 'A laptop or phone, a stable internet connection, and a quiet place. Classes run in the browser, so there is nothing to install.' },
+      { q: 'Who do I contact for help?', a: 'Use the support option on the site and describe the problem, including the class date and the tutor name.' }
+    ];
+
+    document.getElementById('faq').innerHTML = FAQ.map(
+      (f) => `<details><summary>${f.q}</summary><p>${f.a}</p></details>`
+    ).join('');
+
+    document.querySelector('aiconnect-chat').tools = {
+      async listTools() {
+        return [{
+          name: 'search_faq',
+          description: 'Search the FAQ of the tutoring marketplace. Returns the questions and answers that match the words.',
+          inputSchema: {
+            type: 'object',
+            properties: { query: { type: 'string', description: 'Words from the visitor question, for example "cancel class"' } },
+            required: ['query'],
+          },
+        }];
+      },
+      async callTool(name, args) {
+        if (name !== 'search_faq') {
+          throw new Error(`Unknown tool ${name}`);
+        }
+        const words = String(args.query).toLowerCase().split(/\W+/).filter((w) => w.length > 2);
+        const hits = FAQ.filter((f) => words.some((w) => `${f.q} ${f.a}`.toLowerCase().includes(w)));
+        return JSON.stringify(hits.length ? hits : FAQ);
+      },
+    };
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js"
           data-site-key="tpk_yruikAbX_8twFAprcGllYMMN" defer></script>
-  <aiconnect-chat variant="popup"
-    system="You are a friendly FAQ helper for an online tutoring marketplace. Answer questions about booking a class, choosing a tutor, joining as a tutor and how online classes work. If you do not know, say so and suggest contacting support. Keep answers short."></aiconnect-chat>
 </body>
 </html>
