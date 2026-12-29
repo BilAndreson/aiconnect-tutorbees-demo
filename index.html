@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FAQ helper for a tutoring marketplace · AI Connect demo</title>
+  <title>FAQ helper (English and German) · AI Connect demo</title>
   <style>
     body { font-family: system-ui, sans-serif; max-width: 640px; margin: 4rem auto; padding: 0 1rem; color: #222; line-height: 1.5; }
     h1 { font-size: 1.6rem; }
@@ -13,10 +13,10 @@
   </style>
 </head>
 <body>
-  <h1>FAQ helper for a tutoring marketplace</h1>
+  <h1>FAQ helper for a tutoring marketplace <small>(EN / DE)</small></h1>
   <p>A small demo of <a href="https://github.com/tensorpass/aiconnect">AI Connect</a>.
      The chat at the bottom right answers from the FAQ below, using a <code>search_faq</code> tool on a static page: no server and no MCP.
-     Try: <em>"How do I book a class?"</em> or <em>"How do I become a tutor?"</em></p>
+     Ask in English or German, for example <em>"How do I book a class?"</em> or <em>"Wie werde ich Tutor?"</em></p>
   <p class="note">Sample content for demonstration. It is not official TutorBees policy.
      The chat runs on the visitor's own AI account through AI Wallet, so the site pays nothing per answer.</p>
 
@@ -24,28 +24,34 @@
   <div id="faq"></div>
 
   <aiconnect-chat variant="popup"
-    system="You are a friendly FAQ helper for an online tutoring marketplace. Always call search_faq before you answer, and answer only from what it returns. If it returns nothing relevant, say you do not know and suggest contacting support. Keep answers short."></aiconnect-chat>
+    system="You are a friendly FAQ helper for an online tutoring marketplace. Always call search_faq before you answer, and answer only from what it returns. Reply in the language the visitor writes in, English or German. If the result holds no entry that answers the question, say you do not know and suggest contacting support. Keep answers short."></aiconnect-chat>
 
   <script>
     // The FAQ lives on the page itself. Edit this list to change what the chat knows.
     const FAQ = [
-      { q: 'How do I book a class?', a: 'Pick a subject, choose a tutor from the list, select a time from their available slots and confirm the booking.' },
-      { q: 'How do I choose a tutor?', a: 'Filter by subject and level, then read the tutor profile. Each profile shows subjects, experience and availability.' },
-      { q: 'How do I become a tutor?', a: 'Apply on the tutor sign-up page, complete the onboarding course and assessment, then give a short teaching demo that the team reviews.' },
-      { q: 'Can I cancel or reschedule a class?', a: 'Yes. Open your upcoming classes and choose cancel or reschedule. Changing a class earlier gives more tutor slots to choose from.' },
-      { q: 'What do I need for an online class?', a: 'A laptop or phone, a stable internet connection, and a quiet place. Classes run in the browser, so there is nothing to install.' },
-      { q: 'Who do I contact for help?', a: 'Use the support option on the site and describe the problem, including the class date and the tutor name.' }
+      { en: { q: 'How do I book a class?', a: 'Pick a subject, choose a tutor from the list, select a time from their available slots and confirm the booking.' },
+        de: { q: 'Wie buche ich eine Stunde?', a: 'Wähle ein Fach, such dir eine Tutorin oder einen Tutor aus der Liste aus, wähle eine freie Zeit und bestätige die Buchung.' } },
+      { en: { q: 'How do I choose a tutor?', a: 'Filter by subject and level, then read the tutor profile. Each profile shows subjects, experience and availability.' },
+        de: { q: 'Wie wähle ich eine Tutorin oder einen Tutor aus?', a: 'Filtere nach Fach und Niveau und lies dann das Profil. Jedes Profil zeigt Fächer, Erfahrung und Verfügbarkeit.' } },
+      { en: { q: 'How do I become a tutor?', a: 'Apply on the tutor sign-up page, complete the onboarding course and assessment, then give a short teaching demo that the team reviews.' },
+        de: { q: 'Wie werde ich Tutorin oder Tutor?', a: 'Bewirb dich auf der Anmeldeseite für Tutoren, schließe den Einführungskurs mit Test ab und halte danach eine kurze Probestunde, die das Team prüft.' } },
+      { en: { q: 'Can I cancel or reschedule a class?', a: 'Yes. Open your upcoming classes and choose cancel or reschedule. Changing a class earlier gives more tutor slots to choose from.' },
+        de: { q: 'Kann ich eine Stunde absagen oder verschieben?', a: 'Ja. Öffne deine kommenden Stunden und wähle Absagen oder Verschieben. Je früher du änderst, desto mehr freie Zeiten stehen zur Auswahl.' } },
+      { en: { q: 'What do I need for an online class?', a: 'A laptop or phone, a stable internet connection, and a quiet place. Classes run in the browser, so there is nothing to install.' },
+        de: { q: 'Was brauche ich für eine Online-Stunde?', a: 'Einen Laptop oder ein Handy, eine stabile Internetverbindung und einen ruhigen Ort. Die Stunden laufen im Browser, du musst nichts installieren.' } },
+      { en: { q: 'Who do I contact for help?', a: 'Use the support option on the site and describe the problem, including the class date and the tutor name.' },
+        de: { q: 'An wen wende ich mich bei Problemen?', a: 'Nutze die Support-Option auf der Seite und beschreibe das Problem mit Datum der Stunde und Name der Tutorin oder des Tutors.' } }
     ];
 
     document.getElementById('faq').innerHTML = FAQ.map(
-      (f) => `<details><summary>${f.q}</summary><p>${f.a}</p></details>`
+      (f) => `<details><summary>${f.en.q} / ${f.de.q}</summary><p>${f.en.a}</p><p lang="de">${f.de.a}</p></details>`
     ).join('');
 
     document.querySelector('aiconnect-chat').tools = {
       async listTools() {
         return [{
           name: 'search_faq',
-          description: 'Search the FAQ of the tutoring marketplace. Returns the questions and answers that match the words.',
+          description: 'Search the FAQ of the tutoring marketplace, written in English and German. Returns the matching entries with both languages.',
           inputSchema: {
             type: 'object',
             properties: { query: { type: 'string', description: 'Words from the visitor question, for example "cancel class"' } },
@@ -57,9 +63,17 @@
         if (name !== 'search_faq') {
           throw new Error(`Unknown tool ${name}`);
         }
-        const words = String(args.query).toLowerCase().split(/\W+/).filter((w) => w.length > 2);
-        const hits = FAQ.filter((f) => words.some((w) => `${f.q} ${f.a}`.toLowerCase().includes(w)));
-        return JSON.stringify(hits.length ? hits : FAQ);
+        const words = String(args.query).toLowerCase().split(/\W+/).filter((w) => w.length > 3);
+        const text = (f) => `${f.en.q} ${f.en.a} ${f.de.q} ${f.de.a}`.toLowerCase();
+        // Score each entry by how many of the words it contains, keep the best three.
+        const hits = FAQ
+          .map((f) => ({ f, score: words.filter((w) => text(f).includes(w)).length }))
+          .filter((x) => x.score > 0)
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 3)
+          .map((x) => x.f);
+        // No match: return an empty list, so the model says it does not know.
+        return JSON.stringify(hits);
       },
     };
   </script>
