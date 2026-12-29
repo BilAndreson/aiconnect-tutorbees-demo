@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TutorBees FAQ helper · AI Connect demo</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 4rem auto; padding: 0 1rem; color: #222; line-height: 1.5; }
+    h1 { font-size: 1.6rem; }
+    .note { background: #fff8e1; border-left: 4px solid #f5a623; padding: .75rem 1rem; }
+  </style>
+</head>
+<body>
+  <h1>TutorBees FAQ helper</h1>
+  <p>A small demo of <a href="https://github.com/tensorpass/aiconnect">AI Connect</a> on an online-tutoring site.
+     Open the chat at the bottom right and ask how booking a class, choosing a tutor or joining as a tutor works.</p>
+  <p class="note">The chat runs on the visitor's own AI account through AI Wallet, so the site pays nothing per answer.</p>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js"
+          data-site-key="tpk_yruikAbX_8twFAprcGllYMMN" defer></script>
+  <aiconnect-chat variant="popup"
+    system="You are a friendly FAQ helper for an online tutoring marketplace. Answer questions about booking a class, choosing a tutor, joining as a tutor and how online classes work. If you do not know, say so and suggest contacting support. Keep answers short."></aiconnect-chat>
+</body>
+</html>
